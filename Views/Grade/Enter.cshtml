@@ -1,0 +1,140 @@
+@using StudentGradeTrackerMVCFinalExam.Helpers
+@model Student
+@{
+    ViewData["Title"] = "Grades - " + Model.FullName;
+    var subjects = (List<string>)ViewBag.Subjects;
+    var marks = Model.Grades.ToDictionary(g => g.Subject, g => g);
+    bool hasMarks = Model.Grades.Any();
+    bool passed = Model.GetStatus() == "Passed";
+}
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>@Model.FullName</h1>
+        <p>Student ID @Model.StudentCode &middot; @Model.Course</p>
+    </div>
+    <a asp-controller="Student" asp-action="Index" class="btn btn-outline-secondary">Back to students</a>
+</div>
+
+<div class="row g-4">
+    <!-- FR3: grade entry form -->
+    <div class="col-lg-5">
+        <div class="card form-card">
+            <h2 class="card-title-sm">Enter or update a mark</h2>
+
+            <form asp-controller="Grade" asp-action="Enter" method="post" id="gradeForm">
+                <input type="hidden" name="StudentId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label for="Subject" class="form-label">Subject</label>
+                    <select name="Subject" id="Subject" class="form-select" required>
+                        <option value="">Select a subject</option>
+                        @foreach (var sub in subjects)
+                        {
+                            <option value="@sub">@sub@(marks.ContainsKey(sub) ? $" (current mark: {marks[sub].Mark})" : "")</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Mark" class="form-label">Mark (0 to 100)</label>
+                    <input type="number" name="Mark" id="Mark" class="form-control"
+                           min="0" max="100" step="1" required />
+                    <div class="form-text">If the subject already has a mark, the new mark replaces it.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Save mark</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Current marks + FR4 result -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="p-4 pb-2">
+                <h2 class="card-title-sm mb-0">Marks by subject</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-app">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th class="text-end">Mark</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sub in subjects)
+                        {
+                            marks.TryGetValue(sub, out var g);
+                            <tr>
+                                <td>@sub</td>
+                                <td class="text-end">
+                                    @if (g != null)
+                                    {
+                                        <strong style="color:@(g.Mark >= AppConstants.PassMark ? "var(--pass)" : "var(--fail)")">@g.Mark</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-primary js-pick"
+                                            data-subject="@sub" data-mark="@(g?.Mark.ToString() ?? "")">
+                                        @(g != null ? "Change" : "Add")
+                                    </button>
+                                    @if (g != null)
+                                    {
+                                        <form asp-controller="Grade" asp-action="DeleteGrade" method="post" class="d-inline"
+                                              onsubmit="return confirm('Remove the @sub mark for @Model.FullName?');">
+                                            <input type="hidden" name="gradeId" value="@g.Id" />
+                                            <input type="hidden" name="studentId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FR4: average and Passed / Failed -->
+            <div class="p-4">
+                @if (hasMarks)
+                {
+                    <div class="result-panel @(passed ? "passed" : "failed")">
+                        <div>
+                            <div class="small text-uppercase fw-semibold">Average of @Model.Grades.Count subject@(Model.Grades.Count == 1 ? "" : "s")</div>
+                            <div class="avg">@Model.GetAverage().ToString("0.0")</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-4 fw-semibold">@Model.GetStatus()</div>
+                            <div class="small">Pass mark: @AppConstants.PassMark</div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No marks yet. The average and result will appear here once a mark is saved.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // "Add" / "Change" buttons fill the form so the teacher only types the mark
+        document.querySelectorAll('.js-pick').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('Subject').value = btn.dataset.subject;
+                var mark = document.getElementById('Mark');
+                mark.value = btn.dataset.mark;
+                mark.focus();
+                mark.select();
+            });
+        });
+    </script>
+}

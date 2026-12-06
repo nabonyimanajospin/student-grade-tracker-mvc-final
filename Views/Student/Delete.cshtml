@@ -1,0 +1,47 @@
+@model Student
+@{ ViewData["Title"] = "Delete student"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header">
+            <h1 style="color:var(--fail)">Delete student</h1>
+            <p>Please confirm. This removes the student and all of their marks, and cannot be undone.</p>
+        </div>
+
+        <div class="card form-card">
+            <table class="table table-sm mb-4">
+                <tr><th style="width:40%">Student ID</th><td>@Model.StudentCode</td></tr>
+                <tr><th>Full name</th><td>@Model.FullName</td></tr>
+                <tr><th>Course / Class</th><td>@Model.Course</td></tr>
+                <tr>
+                    <th>Marks</th>
+                    <td>
+                        @if (Model.Grades.Any())
+                        {
+                            foreach (var g in Model.Grades.OrderBy(g => g.Subject))
+                            {
+                                <span class="subject-chip">@g.Subject: @g.Mark</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">No marks recorded</span>
+                        }
+                    </td>
+                </tr>
+                @if (Model.Grades.Any())
+                {
+                    <tr><th>Average / Result</th><td>@Model.GetAverage().ToString("0.0") &middot; @Model.GetStatus()</td></tr>
+                }
+            </table>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger px-4">Yes, delete this student</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

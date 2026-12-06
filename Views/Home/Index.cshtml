@@ -1,0 +1,109 @@
+@using StudentGradeTrackerMVCFinalExam.Helpers
+@model List<Student>
+@{
+    ViewData["Title"] = "Dashboard";
+    double? classAverage = ViewBag.ClassAverage;
+}
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Welcome, @ViewBag.Username. Here is an overview of the students and grades recorded so far.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Student" asp-action="Create" class="btn btn-primary">Register student</a>
+        <a asp-controller="Student" asp-action="Index" class="btn btn-outline-primary">View all students</a>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h2 class="card-title-sm mb-2">About this system</h2>
+    <p class="mb-0 text-muted">
+        Student Grade Tracker replaces paper grade books with one organised digital record. Teachers register
+        students, enter marks for each subject (0 to 100), and the system automatically calculates every
+        student's average and shows whether they <strong>passed</strong> or <strong>failed</strong>
+        against the pass mark of <strong>@AppConstants.PassMark%</strong>.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="card stat-card">
+            <div class="stat-label">Students</div>
+            <div class="stat-value">@ViewBag.StudentCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card stat-card">
+            <div class="stat-label">Marks recorded</div>
+            <div class="stat-value">@ViewBag.GradeCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card stat-card pass">
+            <div class="stat-label">Passed</div>
+            <div class="stat-value" style="color:var(--pass)">@ViewBag.PassedCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card stat-card fail">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value" style="color:var(--fail)">@ViewBag.FailedCount</div>
+        </div>
+    </div>
+    <div class="col-12 col-lg">
+        <div class="card stat-card neutral">
+            <div class="stat-label">Class average</div>
+            <div class="stat-value">@(classAverage.HasValue ? classAverage.Value.ToString("0.0") : "-")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="p-4 pb-2 d-flex justify-content-between align-items-center">
+        <h2 class="card-title-sm mb-0">Top students by average</h2>
+        @if (ViewBag.PendingCount > 0)
+        {
+            <span class="text-muted small">@ViewBag.PendingCount student(s) have no marks yet</span>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted px-4 pb-4 mb-0">
+            No marks have been recorded yet. Open the <a asp-controller="Student" asp-action="Index">student list</a>
+            and choose <em>Grades</em> next to a student to enter marks.
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-app">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Course / Class</th>
+                        <th>Subjects</th>
+                        <th>Average</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        var passed = s.GetStatus() == "Passed";
+                        <tr>
+                            <td>@s.StudentCode</td>
+                            <td><a asp-controller="Grade" asp-action="Enter" asp-route-id="@s.Id">@s.FullName</a></td>
+                            <td>@s.Course</td>
+                            <td>@s.Grades.Count</td>
+                            <td><strong>@s.GetAverage().ToString("0.0")</strong></td>
+                            <td><span class="result @(passed ? "result-passed" : "result-failed")">@s.GetStatus()</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

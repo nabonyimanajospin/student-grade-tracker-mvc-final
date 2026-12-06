@@ -1,0 +1,42 @@
+@model Student
+@{ ViewData["Title"] = "Register student"; }
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="page-header">
+            <h1>Register a new student</h1>
+            <p>All fields are required. The Student ID must be unique and cannot be changed later.</p>
+        </div>
+
+        <div class="card form-card">
+            <form asp-action="Create" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="StudentCode" class="form-label"></label>
+                    <input asp-for="StudentCode" class="form-control" placeholder="For example STD-004" autofocus />
+                    <span asp-validation-for="StudentCode" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="For example Alice Uwase" />
+                    <span asp-validation-for="FullName" class="field-validation-error"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Course" class="form-label"></label>
+                    <input asp-for="Course" class="form-control" placeholder="For example S3A" />
+                    <span asp-validation-for="Course" class="field-validation-error"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save student</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

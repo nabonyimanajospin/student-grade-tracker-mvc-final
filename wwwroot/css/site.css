@@ -1,0 +1,119 @@
+/* ============================================================
+   Student Grade Tracker - site styles
+   ============================================================ */
+
+:root {
+    --brand: #1e3a8a;
+    --brand-light: #2f4fa8;
+    --brand-soft: #e8edf8;
+    --pass: #15803d;
+    --pass-soft: #dcfce7;
+    --fail: #b91c1c;
+    --fail-soft: #fee2e2;
+    --muted: #64748b;
+    --page-bg: #f4f6fa;
+    --border: #e2e8f0;
+}
+
+html { position: relative; min-height: 100%; font-size: 15px; }
+
+body {
+    background-color: var(--page-bg);
+    color: #1e293b;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    margin-bottom: 70px;
+}
+
+/* ---------- Navigation ---------- */
+.app-navbar { background-color: var(--brand); padding-top: .7rem; padding-bottom: .7rem; }
+.app-navbar .navbar-brand { color: #fff; font-weight: 600; letter-spacing: .3px; }
+.app-navbar .navbar-brand small { color: #c7d2fe; font-weight: 400; font-size: .8rem; display: block; line-height: 1; }
+.app-navbar .nav-link { color: #dbe3f7; padding-left: .9rem !important; padding-right: .9rem !important; }
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active { color: #fff; }
+.app-navbar .nav-link.active { border-bottom: 2px solid #fff; }
+.app-navbar .navbar-toggler { border-color: rgba(255,255,255,.4); }
+.app-navbar .navbar-toggler-icon { filter: invert(1); }
+.app-navbar .user-name { color: #fff; font-weight: 500; }
+.app-navbar .btn-logout { color: #fff; border: 1px solid rgba(255,255,255,.5); padding: .25rem .8rem; }
+.app-navbar .btn-logout:hover { background: #fff; color: var(--brand); }
+
+/* ---------- Page header ---------- */
+.page-header { margin-bottom: 1.5rem; }
+.page-header h1 { font-size: 1.6rem; font-weight: 600; color: var(--brand); margin-bottom: .2rem; }
+.page-header p { color: var(--muted); margin-bottom: 0; }
+
+/* ---------- Cards ---------- */
+.card { border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+.card-title-sm { font-size: 1.05rem; font-weight: 600; color: #0f172a; margin-bottom: 1rem; }
+
+.stat-card { padding: 1.25rem 1.4rem; height: 100%; border-left: 4px solid var(--brand); }
+.stat-card .stat-label { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+.stat-card .stat-value { font-size: 2rem; font-weight: 600; line-height: 1.2; margin-top: .25rem; }
+.stat-card.pass { border-left-color: var(--pass); }
+.stat-card.fail { border-left-color: var(--fail); }
+.stat-card.neutral { border-left-color: #94a3b8; }
+
+/* ---------- Buttons ---------- */
+.btn-primary { background-color: var(--brand); border-color: var(--brand); }
+.btn-primary:hover, .btn-primary:focus { background-color: var(--brand-light); border-color: var(--brand-light); }
+.btn-outline-primary { color: var(--brand); border-color: var(--brand); }
+.btn-outline-primary:hover { background-color: var(--brand); border-color: var(--brand); }
+
+/* ---------- Tables ---------- */
+.table-app { margin-bottom: 0; }
+.table-app thead th {
+    background-color: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.table-app td { vertical-align: middle; }
+.subject-chip {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin: 2px 2px 2px 0;
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+/* ---------- Result badges (FR4) ---------- */
+.result { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: .82rem; font-weight: 600; }
+.result-passed { background: var(--pass-soft); color: var(--pass); }
+.result-failed { background: var(--fail-soft); color: var(--fail); }
+.result-none   { background: #f1f5f9; color: var(--muted); }
+
+.result-panel { border-radius: 8px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+.result-panel.passed { background: var(--pass-soft); color: var(--pass); }
+.result-panel.failed { background: var(--fail-soft); color: var(--fail); }
+.result-panel .avg { font-size: 1.6rem; font-weight: 600; }
+
+/* ---------- Forms ---------- */
+.form-label { font-weight: 500; }
+.form-card { padding: 1.75rem; }
+.input-validation-error { border-color: var(--fail); }
+.field-validation-error { color: var(--fail); font-size: .85rem; }
+
+/* ---------- Auth pages ---------- */
+.auth-wrapper { max-width: 420px; margin: 2.5rem auto 0; }
+.auth-wrapper .auth-title { font-size: 1.4rem; font-weight: 600; color: var(--brand); }
+
+/* ---------- Footer ---------- */
+.app-footer {
+    position: absolute; bottom: 0; width: 100%;
+    font-size: .85rem; color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: #fff;
+    line-height: 50px;
+}
+
+.btn:focus, .btn:active:focus, .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 .2rem rgba(30,58,138,.2);
+}
