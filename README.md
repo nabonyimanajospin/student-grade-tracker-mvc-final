@@ -1,4 +1,4 @@
-# Student Grade Tracker (ASP.NET Core MVC)
+# Student Grade Tracker (ASP.NET Core MVC).
 
 A web application that helps teachers and administrators record student marks, calculate each
 student's average automatically, and see whether the student passed or failed (pass mark 50%).
