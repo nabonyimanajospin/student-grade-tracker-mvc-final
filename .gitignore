@@ -489,3 +489,6 @@ appsettings.Development.json
 
 # Old report export (wrong byline)
 Project_Report_Jospin_Nabonyimana_26511.pdf
+
+# Personal viva notes (kept local only)
+explanation.md
