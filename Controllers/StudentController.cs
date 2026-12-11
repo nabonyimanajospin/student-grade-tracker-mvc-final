@@ -113,7 +113,16 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
 
             student.FullName = model.FullName;
             student.Course   = model.Course;
-            await _db.SaveChangesAsync();
+
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError("", "The changes could not be saved. Please try again.");
+                return View(model);
+            }
 
             TempData["Success"] = $"Student \"{student.FullName}\" updated successfully.";
             return RedirectToAction("Index");
@@ -147,8 +156,16 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
             }
 
             // Grades are removed automatically (ON DELETE CASCADE)
-            _db.Students.Remove(student);
-            await _db.SaveChangesAsync();
+            try
+            {
+                _db.Students.Remove(student);
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = $"Student \"{student.FullName}\" could not be deleted. Please try again.";
+                return RedirectToAction("Index");
+            }
 
             TempData["Success"] = $"Student \"{student.FullName}\" and all their marks were deleted.";
             return RedirectToAction("Index");

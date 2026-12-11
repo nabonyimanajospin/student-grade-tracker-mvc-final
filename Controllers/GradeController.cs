@@ -89,7 +89,16 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
                 TempData["Success"] = $"{model.Subject} mark of {mark} saved.";
             }
 
-            await _db.SaveChangesAsync();
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // e.g. the same mark was submitted twice at the same moment (unique student + subject)
+                TempData.Remove("Success");
+                TempData["Error"] = "The mark could not be saved. Please refresh the page and try again.";
+            }
             return RedirectToAction("Enter", new { id = model.StudentId });
         }
 
@@ -101,9 +110,16 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
             var grade = await _db.Grades.FirstOrDefaultAsync(g => g.Id == gradeId && g.StudentId == studentId);
             if (grade != null)
             {
-                _db.Grades.Remove(grade);
-                await _db.SaveChangesAsync();
-                TempData["Success"] = $"{grade.Subject} mark removed.";
+                try
+                {
+                    _db.Grades.Remove(grade);
+                    await _db.SaveChangesAsync();
+                    TempData["Success"] = $"{grade.Subject} mark removed.";
+                }
+                catch (DbUpdateException)
+                {
+                    TempData["Error"] = "That mark could not be removed. Please refresh the page and try again.";
+                }
             }
             else
             {

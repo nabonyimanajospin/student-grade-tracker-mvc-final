@@ -19,9 +19,15 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
+// Error handling:
+// - unexpected errors (for example the database is not running) show the friendly Error page
+//   instead of a technical stack trace; the details are still written to the log/Output window
+// - error status codes (404 page not found, 400 expired form, ...) show the HttpError page
+app.UseExceptionHandler("/Home/Error");
+app.UseStatusCodePagesWithReExecute("/Home/HttpError", "?code={0}");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 

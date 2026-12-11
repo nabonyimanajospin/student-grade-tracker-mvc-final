@@ -44,7 +44,7 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
             return View(topStudents);
         }
 
-        // GET: /Home/Error  (used when an unexpected error happens in production)
+        // /Home/Error  (shown when an unexpected error happens, e.g. the database is not running)
         [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
@@ -53,6 +53,30 @@ namespace StudentGradeTrackerMVCFinalExam.Controllers
             {
                 RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
             });
+        }
+
+        // /Home/HttpError?code=404  (shown for error status codes instead of a blank browser page)
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult HttpError(int code)
+        {
+            (string title, string message) = code switch
+            {
+                404 => ("Page not found",
+                        "The page you are looking for does not exist. Check the address or use the menu."),
+                400 => ("The form could not be submitted",
+                        "The form may have expired or been opened in another tab. Go back, refresh the page and try again."),
+                405 => ("Action not allowed",
+                        "That action cannot be opened directly. Please use the buttons in the application."),
+                _   => ("Something went wrong",
+                        "The system could not complete your request. Please try again.")
+            };
+
+            ViewBag.Code = code;
+            ViewBag.ErrorTitle = title;
+            ViewBag.ErrorMessage = message;
+            Response.StatusCode = code is >= 400 and < 600 ? code : 500;
+            return View();
         }
     }
 }
